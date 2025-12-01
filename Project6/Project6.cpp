@@ -1,64 +1,84 @@
 #include <iostream>
+#include <iomanip>
+#include <cmath>
 using namespace std;
-//These are the function prototypes
-void getLength_Width(double& length, double& width);
-double calcPerimeter(double length, double width);
-double calcArea(double length, double width);
-void displayProperties(double perimeter, double area);
 
-int main()
-{
-	cout << "****WELCOME TO THE RECTANGLE CALCULATOR****\n\n";
-	double length, width;
-	double perimeter, area;
-	char choice;
+const double gallonsPerSqft = 1.0 / 110.0; //global const for gallons needed for each sq ft
+const double laborHoursPerSqft = 8.0 / 110.0;//global const for labor hours per sq ft
+const double laborChargePerHour = 25.0;//global const for labor charge per hour
 
-	do {
-		//Get the input
-		getLength_Width(length, width);
-		//this will calculate the perimeter
-		perimeter = calcPerimeter(length, width);
-		//This will calculate the area
-		area = calcArea(length, width);
-		//This will display the results to the user
-		displayProperties(perimeter, area);
-		//Asks if the user would like to restart and get another calculation
-		cout << "Do you want to find the properties of another rectangle? (please enter 'y' or 'n': " ;
-		cin >> choice;
-	} while (choice == 'y' || choice == 'Y');
+int getRooms() {//user inputs the number of rooms that need to be painted
+	int rooms;
+	cout << "Enter the number of rooms that will be painted: ";
+	cin >> rooms;
+	while (rooms < 1) {
+		cout << "Invalid imput. Number of rooms must be at least 1! Please try again : ";
+		cin >> rooms;
+	}
+	return rooms;
+}
 
-	cout << "Thank for your using the Rectangle Calculator!" << endl;
+double getSqFt(int roomNumber) {//user will input the sq ft for the room(looped)
+	double sqFt;
+	cout << "Enter square feet of wall space for room " << roomNumber << ": ";
+	cin >> sqFt;
+	while (sqFt <= 0) {
+		cout << "Invalid input. Square feet must be positive. Please try again: ";
+		cin >> sqFt;
+	}
+	return sqFt;
+}
+
+double getPricePerGallon(int roomNumber) {//user will input the price per gallon of paint (looped)
+	double price;
+	cout << "Enter price of paint per gallon for room " << roomNumber << ": $";
+	cin >> price;
+	while (price < 10.0) {
+		cout << "Invalid input. Price must be at least $10. Please try again: ";
+		cin >> price;
+	}
+	return price;
+} 
+//gives rounded up gallons needed for sq ft of room provided
+int gallonsForRoom(double sqFt) {
+	return static_cast<int>(ceil(sqFt * gallonsPerSqft));
+}
+//gives labor hours required based on sq ft
+double calcLaborHours(double sqFt) {
+	return sqFt * laborHoursPerSqft;
+}
+//will display upon commencing the main function
+void displayEstimate(double paintCharge, int gallonsNeeded, double laborCharge, double laborHours) {
+	cout << "\n****Paint Job Estimate****\n";
+	cout << fixed << setprecision(2);
+	cout << "Gallons of paint to purchase: " << gallonsNeeded << endl;
+	cout << "Number of hours required to paint rooms: " << laborHours << endl;
+	cout << "Cost of paint: " << paintCharge << endl;
+	cout << "Cost of labor: " << laborCharge << endl;
+	cout << "Total cost for job: " << (paintCharge + laborCharge) << endl;
+}
+//user inputs and gets displayed results based upon above functions
+int main() {
+	cout << "***TIP FOR USER***\nTO CALCULATE A WALLS SQ FT - \nMEASURE WALLS WIDTH AND HEIGHT AND MULTIPLY THEM TOGETHER(FOR MULTIPLE WALLS IN A ROOM, ADD ALL WALLS TOGETHER!";
+	cout << endl << endl << endl;
+	double paintCharge = 0.0, laborCharge = 0.0, laborHours = 0.0;
+	int gallonsNeeded = 0;
+
+	int numRooms = getRooms();
+
+	for (int i = 1; i <= numRooms; i++) {
+		double sqFt = getSqFt(i);
+		double paintPrice = getPricePerGallon(i);
+
+		int gallons = gallonsForRoom(sqFt);
+		gallonsNeeded += gallons;
+
+		paintCharge += gallons * paintPrice;
+
+		double labor = calcLaborHours(sqFt);
+		laborHours += labor;
+		laborCharge += labor * laborChargePerHour;
+	}
+	displayEstimate(paintCharge, gallonsNeeded, laborCharge, laborHours);
 	return 0;
-}
-//This is the function for getLength_Width (gets user input to fill the function
-void getLength_Width(double& length, double& width) {
-	do {
-		cout << "Enter the length of the rectangle (input must be above 0!): ";
-		cin >> length;
-		if (length <= 0) {
-			cout << "\nInvalid input! Please try again!\n\n"; 
-		}
-	} while (length <= 0);
-	//Both up and down ensure the user does not enter 0 or below
-	do {
-		cout << "Enter the width of the rectangle (input must be above 0!): ";
-		cin >> width;
-		if (width <= 0) {
-			cout << "\nInvalid input! Please try again!\n\n";
-		}
-	} while (width <= 0);
-}
-//Uses the length and width to calculate the rectangle's perimeter
-double calcPerimeter(double length, double width) {
-	return 2 * (length + width);
-}
-//Uses the length and width the calculate the rectangle's area
-double calcArea(double length, double width) {
-	return length * width;
-}
-//Final display screen to the user
-void displayProperties(double perimeter, double area) {
-	cout << "\nHere are your results from the Rectangle Calulator!\n\n";
-	cout << "Perimeter of your rectangle: " << perimeter << endl;
-	cout << "Area of your rectangle: " << area << endl << endl;
 }
